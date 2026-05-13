@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAMANIL</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f2f2f2;color:#111}
+.bg-wrap{background:linear-gradient(135deg,#fff 0%,#f9f0f0 50%,#f2f2f2 100%);min-height:100vh}
+header{background:rgba(255,255,255,0.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(204,0,0,0.12);padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;height:70px;position:sticky;top:0;z-index:100}
+nav{display:flex;gap:2rem;font-size:0.88rem}
+nav a{text-decoration:none;color:#555;font-weight:600;transition:color .2s}
+nav a:hover{color:#cc0000}
+.btn-wa{background:#cc0000;color:#fff;padding:9px 20px;border-radius:24px;font-weight:700;text-decoration:none;font-size:0.85rem;display:flex;align-items:center;gap:7px;box-shadow:0 4px 14px rgba(200,0,0,.25);transition:background .2s}
+.btn-wa:hover{background:#a00}
+.hero{padding:5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:500px;height:350px;background:radial-gradient(ellipse,rgba(204,0,0,.07) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-size:2.8rem;font-weight:800;letter-spacing:-1px;margin-bottom:.5rem}
+.hero h1 span{color:#cc0000}
+.hero p{color:#777;font-size:1rem;max-width:500px;margin:0 auto 2.5rem;line-height:1.7}
+.hero-stats{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+.stat-card{background:rgba(255,255,255,.65);backdrop-filter:blur(12px);border:1px solid rgba(204,0,0,.1);border-radius:16px;padding:1.1rem 1.8rem;text-align:center}
+.stat-num{font-size:2rem;font-weight:800;color:#cc0000}
+.stat-label{font-size:.72rem;color:#999;text-transform:uppercase;letter-spacing:1.2px;margin-top:2px}
+.sec-title{text-align:center;padding:3.5rem 1rem 1.8rem}
+.sec-title h2{font-size:1.75rem;font-weight:800;letter-spacing:-.5px}
+.sec-title h2 span{color:#cc0000}
+.sec-title p{color:#999;margin-top:.4rem;font-size:.9rem}
+.mapa-wrap{max-width:700px;margin:0 auto;padding:0 1.5rem 3.5rem}
+.mapa-container{border-radius:20px;overflow:hidden;background:#fff;border:1px solid rgba(204,0,0,.1)}
+.dots-canvas{display:block;width:100%}
+.zona-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:1.2rem}
+.zona-pill{background:rgba(204,0,0,.08);border:1.5px solid rgba(204,0,0,.25);color:#cc0000;border-radius:20px;padding:5px 16px;font-size:.8rem;font-weight:700}
+.lanz-section{padding-bottom:3rem}
+.lanz-wrap{max-width:1100px;margin:0 auto;padding:0 1.5rem;position:relative}
+.lanz-track-outer{overflow:hidden;border-radius:16px}
+.lanz-track{display:flex;gap:1rem;transition:transform .4s ease}
+.lanz-card{min-width:220px;max-width:220px;background:rgba(255,255,255,.7);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:16px;overflow:hidden;flex-shrink:0;position:relative}
+.lanz-badge{position:absolute;top:10px;left:10px;background:#cc0000;color:#fff;font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:10px;letter-spacing:.5px;text-transform:uppercase}
+.lanz-img{width:100%;aspect-ratio:1;background:#f8f8f8;display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.lanz-img img{width:100%;height:100%;object-fit:contain;padding:12px}
+.lanz-info{padding:12px 14px 14px}
+.lanz-cat{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.lanz-nombre{font-size:.95rem;font-weight:800;color:#111;margin-bottom:2px}
+.lanz-desc{font-size:.78rem;color:#999}
+.lanz-nav{display:flex;gap:8px;justify-content:center;margin-top:1rem}
+.lanz-dot{width:8px;height:8px;border-radius:50%;background:#ddd;cursor:pointer;border:none;transition:background .2s}
+.lanz-dot.active{background:#cc0000}
+.lanz-arrows{display:flex;gap:8px;justify-content:center;margin-top:.8rem}
+.lanz-arr{background:rgba(255,255,255,.7);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.1);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .2s;font-family:inherit}
+.lanz-arr:hover{background:#cc0000;color:#fff}
+.marcas-track-wrap{overflow:hidden;padding-bottom:3rem}
+.marcas-track{display:flex;gap:1.2rem;animation:mscroll 32s linear infinite;width:max-content}
+.marcas-track:hover{animation-play-state:paused}
+@keyframes mscroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.marca-card{background:rgba(255,255,255,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:105px;transition:transform .2s}
+.marca-card:hover{transform:translateY(-3px)}
+.marca-logo{width:52px;height:52px;object-fit:contain}
+.marca-name{font-size:.72rem;font-weight:700;color:#555;text-align:center}
+.cat-inner{max-width:1100px;margin:0 auto;padding:0 1.5rem 5rem}
+.search-wrap{max-width:440px;margin:0 auto 1.8rem;position:relative}
+.search-wrap input{width:100%;padding:12px 20px 12px 44px;border-radius:30px;border:1.5px solid rgba(204,0,0,.15);background:rgba(255,255,255,.75);backdrop-filter:blur(10px);font-size:.95rem;outline:none;transition:border .2s;font-family:inherit;color:#111}
+.search-wrap input:focus{border-color:#cc0000}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#bbb;pointer-events:none}
+.filtros{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:2rem}
+.filtro-btn{padding:7px 16px;border-radius:20px;border:1.5px solid rgba(0,0,0,.1);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);font-size:.8rem;font-weight:700;cursor:pointer;color:#555;transition:all .18s;font-family:inherit}
+.filtro-btn:hover{border-color:#cc0000;color:#cc0000}
+.filtro-btn.active{color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.prod-card{background:rgba(255,255,255,.7);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:18px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.prod-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(0,0,0,.09)}
+.prod-img-wrap{position:relative;width:100%;aspect-ratio:1;background:rgba(248,248,248,.8);display:flex;align-items:center;justify-content:center;font-size:3.5rem;overflow:hidden}
+.prod-img-wrap img{width:100%;height:100%;object-fit:contain;padding:12px}
+.eco-badge{position:absolute;top:8px;right:8px;background:rgba(26,122,74,.12);color:#1a7a4a;border:1px solid rgba(26,122,74,.3);border-radius:8px;padding:2px 8px;font-size:.67rem;font-weight:700}
+.var-nav{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(0,0,0,.06);gap:4px}
+.var-arr{background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.1);border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s;font-family:inherit}
+.var-arr:hover{background:#cc0000;color:#fff;border-color:#cc0000}
+.var-arr:disabled{opacity:.3;cursor:default}
+.var-label{font-size:.75rem;font-weight:700;color:#555;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.var-dots-row{display:flex;gap:4px;justify-content:center;padding:4px 8px 2px}
+.var-dot-sm{width:6px;height:6px;border-radius:50%;background:#ddd;cursor:pointer;transition:background .15s;border:none;padding:0}
+.var-dot-sm.active{background:#cc0000}
+.prod-info{padding:11px 13px 14px}
+.prod-cat{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.prod-nombre{font-size:.95rem;font-weight:800;color:#111;margin-bottom:2px}
+.prod-detalle{font-size:.78rem;color:#999;line-height:1.4}
+.no-results{text-align:center;padding:4rem;color:#ccc;font-size:1rem;grid-column:1/-1}
+.loading{text-align:center;padding:3rem;color:#aaa;font-size:.95rem;grid-column:1/-1}
+.admin-fab{position:fixed;bottom:2rem;right:2rem;background:rgba(20,20,20,.88);backdrop-filter:blur(10px);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:50px;padding:12px 22px;font-size:.88rem;font-weight:700;cursor:pointer;z-index:200;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:background .2s;font-family:inherit}
+.admin-fab:hover{background:rgba(180,0,0,.88)}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:rgba(255,255,255,.96);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:2rem;width:95%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal h3{font-size:1.2rem;font-weight:800;margin-bottom:1.2rem;color:#111}
+.fg{margin-bottom:.9rem}
+.fg label{display:block;font-size:.8rem;font-weight:700;color:#666;margin-bottom:3px;letter-spacing:.3px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 13px;border:1.5px solid rgba(0,0,0,.1);border-radius:11px;font-size:.9rem;outline:none;transition:border .2s;background:rgba(255,255,255,.85);font-family:inherit;color:#111}
+.fg input:focus,.fg select:focus{border-color:#cc0000}
+.btn-save{background:#cc0000;color:#fff;border:none;border-radius:11px;padding:10px 24px;font-size:.92rem;font-weight:700;cursor:pointer;width:100%;margin-top:.4rem;transition:background .2s;font-family:inherit}
+.btn-save:hover{background:#a00}
+.btn-cancel{background:rgba(0,0,0,.05);color:#666;border:none;border-radius:11px;padding:9px 20px;font-size:.85rem;font-weight:600;cursor:pointer;width:100%;margin-top:.4rem;font-family:inherit}
+.admin-tabs{display:flex;gap:0;margin-bottom:1.5rem;border-radius:12px;overflow:hidden;border:1.5px solid rgba(0,0,0,.1)}
+.admin-tab{flex:1;padding:9px;font-size:.85rem;font-weight:700;cursor:pointer;border:none;background:#fff;color:#777;transition:all .2s;font-family:inherit}
+.admin-tab.active{background:#cc0000;color:#fff}
+.admin-panel{display:none}.admin-panel.open{display:block}
+.a-list{display:flex;flex-direction:column;gap:7px;margin-top:1.2rem;border-top:1px solid rgba(0,0,0,.07);padding-top:1.2rem}
+.a-item{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.03);border-radius:10px;padding:9px 13px}
+.a-item-info{font-size:.85rem;font-weight:700;color:#333}
+.a-item-info span{color:#aaa;font-weight:400;font-size:.77rem;margin-left:5px}
+.btn-del{background:none;border:none;color:#cc0000;font-size:.95rem;cursor:pointer;padding:3px}
+.btn-edit-i{background:none;border:none;color:#888;font-size:.9rem;cursor:pointer;padding:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.var-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.var-row{display:flex;gap:6px;align-items:center}
+.var-row input{flex:1;padding:7px 10px;border:1.5px solid rgba(0,0,0,.1);border-radius:8px;font-size:.82rem;outline:none;font-family:inherit;color:#111}
+.var-row input:focus{border-color:#cc0000}
+.btn-rm-var{background:none;border:none;color:#cc0000;font-size:1rem;cursor:pointer;padding:4px}
+.btn-add-var{background:none;border:1.5px dashed rgba(204,0,0,.3);color:#cc0000;border-radius:8px;padding:5px 12px;font-size:.8rem;font-weight:700;cursor:pointer;margin-top:4px;font-family:inherit;transition:background .2s}
+.btn-add-var:hover{background:rgba(204,0,0,.06)}
+.toast{position:fixed;bottom:5rem;right:2rem;background:#111;color:#fff;padding:10px 18px;border-radius:12px;font-size:.85rem;font-weight:600;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+footer{background:rgba(12,12,12,.92);backdrop-filter:blur(12px);color:#888;text-align:center;padding:2.5rem 1rem;font-size:.85rem}
+@media(max-width:600px){header{flex-wrap:wrap;height:auto;padding:10px 1rem;gap:8px}nav{display:none}.hero h1{font-size:1.8rem}.prod-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bg-wrap">
+
+<header>
+  <svg height="32" viewBox="0 0 320 58" xmlns="http://www.w3.org/2000/svg">
+    <text y="50" font-family="'Segoe UI',Arial,sans-serif" font-size="56" font-weight="900" letter-spacing="-2" fill="#111"><tspan fill="#cc0000">Y</tspan>AMANIL</text>
+  </svg>
+  <nav>
+    <a href="#zonas">Zonas</a>
+    <a href="#marcas">Marcas</a>
+    <a href="#lanzamientos">Novedades</a>
+    <a href="#catalogo">Catálogo</a>
+  </nav>
+  <a class="btn-wa" href="https://wa.me/5491138683483?text=Hola!%20Me%20gustar%C3%ADa%20ser%20cliente%20de%20YAMANIL" target="_blank">💬 ¿Querés ser cliente?</a>
+</header>
+
+<section class="hero">
+  <h1>Distribuidora <span>YAMANIL</span></h1>
+  <p>Bebidas de las mejores marcas. Entregas en toda la zona noroeste del GBA. Precios mayoristas directo a tu negocio.</p>
+  <div class="hero-stats">
+    <div class="stat-card"><div class="stat-num" id="statMarcas">18+</div><div class="stat-label">Marcas</div></div>
+    <div class="stat-card"><div class="stat-num">7</div><div class="stat-label">Localidades</div></div>
+    <div class="stat-card"><div class="stat-num" id="statProds">—</div><div class="stat-label">Productos</div></div>
+  </div>
+</section>
+
+<section id="zonas">
+  <div class="sec-title"><h2>Zonas de <span>distribución</span></h2><p>Llegamos a toda la zona noroeste del Gran Buenos Aires</p></div>
+  <div class="mapa-wrap">
+    <div class="mapa-container"><canvas class="dots-canvas" id="dotsCanvas" height="380"></canvas></div>
+    <div class="zona-pills">
+      <span class="zona-pill">Del Viso</span><span class="zona-pill">Tortuguitas</span><span class="zona-pill">Grand Bourg</span>
+      <span class="zona-pill">Derqui</span><span class="zona-pill">José C. Paz</span><span class="zona-pill">Moreno</span><span class="zona-pill">San Miguel</span>
+    </div>
+  </div>
+</section>
+
+<section id="lanzamientos" class="lanz-section">
+  <div class="sec-title"><h2>🚀 <span>Lanzamientos</span></h2><p>Los últimos productos en llegar a YAMANIL</p></div>
+  <div class="lanz-wrap">
+    <div class="lanz-track-outer"><div class="lanz-track" id="lanzTrack"><div style="padding:2rem;color:#aaa;font-size:.9rem">Cargando...</div></div></div>
+    <div class="lanz-arrows"><button class="lanz-arr" onclick="lanzNav(-1)">←</button><button class="lanz-arr" onclick="lanzNav(1)">→</button></div>
+    <div class="lanz-nav" id="lanzDots"></div>
+  </div>
+</section>
+
+<section id="marcas">
+  <div class="sec-title"><h2>Nuestras <span>marcas</span></h2><p>Trabajamos con los líderes del mercado</p></div>
+  <div class="marcas-track-wrap"><div class="marcas-track" id="marcasTrack"></div></div>
+</section>
+
+<section id="catalogo" style="padding-top:.5rem">
+  <div class="sec-title"><h2>Nuestro <span>catálogo</span></h2><p>Encontrá todos nuestros productos por categoría</p></div>
+  <div class="cat-inner">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" placeholder="Buscar producto..." oninput="renderProds()"></div>
+    <div class="filtros" id="filtros"></div>
+    <div class="prod-grid" id="prodGrid"><div class="loading">Cargando productos...</div></div>
+  </div>
+</section>
+
+<footer>
+  <p style="font-size:1rem;font-weight:800;letter-spacing:1px;color:#fff;margin-bottom:5px">YAMANIL</p>
+  <p>Distribuidora mayorista de bebidas — Zona Noroeste GBA</p>
+  <p style="margin-top:8px">💬 <a href="https://wa.me/5491138683483" style="color:#cc0000;text-decoration:none;font-weight:700">+54 9 11 3868-3483</a></p>
+</footer>
+</div>
+
+<button class="admin-fab" onclick="openLogin()">⚙ Panel Admin</button>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div class="modal-ov" id="modalLogin">
+  <div class="modal" style="max-width:320px">
+    <h3>🔐 Acceso Admin</h3>
+    <div class="fg"><label>Contraseña</label><input type="password" id="passInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPass()"></div>
+    <button class="btn-save" onclick="checkPass()">Ingresar</button>
+    <button class="btn-cancel" onclick="closeModal('modalLogin')">Cancelar</button>
+    <p id="passErr" style="color:#cc0000;font-size:.82rem;margin-top:8px;display:none">Contraseña incorrecta</p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="modal-ov" id="modalAdmin">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+      <h3 style="margin:0">Panel de administración</h3>
+      <button onclick="closeModal('modalAdmin')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#aaa">✕</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('productos')">Productos</button>
+      <button class="admin-tab" onclick="switchTab('lanzamientos')">Lanzamientos</button>
+    </div>
+    <div class="admin-panel open" id="panelProductos">
+      <form onsubmit="saveProduct(event)">
+        <div class="grid2">
+          <div class="fg"><label>Nombre</label><input type="text" id="p-nombre" placeholder="Ej: Coca-Cola" required></div>
+          <div class="fg"><label>Categoría</label><select id="p-cat" required></select></div>
+          <div class="fg"><label>Presentación</label><input type="text" id="p-ml" placeholder="Ej: 2.25L, pack x6"></div>
+          <div class="fg"><label>Unidades por pack</label><input type="text" id="p-unidades" placeholder="Ej: Pack x 6 unidades"></div>
+          <div class="fg"><label>Emoji (si no hay img)</label><input type="text" id="p-emoji" placeholder="🥤" maxlength="4"></div>
+          <div class="fg"><label>URL imagen general</label><input type="text" id="p-img" placeholder="https://..."></div>
+        </div>
+        <div class="fg">
+          <label>Variantes / Sabores</label>
+          <div class="var-list" id="varList"></div>
+          <button type="button" class="btn-add-var" onclick="addVarRow()">+ Agregar variante</button>
+        </div>
+        <div class="fg" style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="p-eco" style="width:auto">
+          <label for="p-eco" style="margin:0;cursor:pointer;font-weight:600">♻️ Retornable / eco-friendly</label>
+        </div>
+        <input type="hidden" id="p-editId">
+        <button type="submit" class="btn-save" id="btnSaveProd">Agregar producto</button>
+      </form>
+      <div class="a-list" id="adminProdList"></div>
+      <button class="btn-cancel" onclick="closeModal('modalAdmin')" style="margin-top:1rem">Cerrar panel</button>
+    </div>
+    <div class="admin-panel" id="panelLanzamientos">
+      <form onsubmit="saveLanz(event)">
+        <div class="grid2">
+          <div class="fg"><label>Nombre</label><input type="text" id="l-nombre" placeholder="Ej: Monster Mango Loco" required></div>
+          <div class="fg"><label>Categoría</label><select id="l-cat"></select></div>
+          <div class="fg"><label>Descripción corta</label><input type="text" id="l-desc" placeholder="Ej: 473ml · Nuevo sabor"></div>
+          <div class="fg"><label>Emoji</label><input type="text" id="l-emoji" placeholder="⚡" maxlength="4"></div>
+        </div>
+        <div class="fg"><label>URL imagen</label><input type="text" id="l-img" placeholder="https://..."></div>
+        <input type="hidden" id="l-editId">
+        <button type="submit" class="btn-save" id="btnSaveLanz">Agregar lanzamiento</button>
+      </form>
+      <div class="a-list" id="adminLanzList"></div>
+      <button class="btn-cancel" onclick="closeModal('modalAdmin')" style="margin-top:1rem">Cerrar panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD3pXPhTUu0pnf8443KAmsZVGsA5cBiOGg",
+  authDomain: "yamanil-2d4a6.firebaseapp.com",
+  databaseURL: "https://yamanil-2d4a6-default-rtdb.firebaseio.com",
+  projectId: "yamanil-2d4a6",
+  storageBucket: "yamanil-2d4a6.firebasestorage.app",
+  messagingSenderId: "914830485887",
+  appId: "1:914830485887:web:ba18b651819d9ac50b524a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window._fb = { db, ref, set, push, remove };
+
+// ---- ESCUCHAR PRODUCTOS EN TIEMPO REAL ----
+onValue(ref(db, 'productos'), snap => {
+  const data = snap.val();
+  window._productos = data ? Object.entries(data).map(([k,v]) => ({...v, _key: k})) : [];
+  renderProds();
+  document.getElementById("statProds").textContent = window._productos.length;
+  renderAdminProdList();
+});
+
+// ---- ESCUCHAR LANZAMIENTOS EN TIEMPO REAL ----
+onValue(ref(db, 'lanzamientos'), snap => {
+  const data = snap.val();
+  window._lanzamientos = data ? Object.entries(data).map(([k,v]) => ({...v, _key: k})) : [];
+  renderLanz();
+  renderAdminLanzList();
+});
+
+// ---- GUARDAR PRODUCTO ----
+window.saveProduct = async function(e) {
+  e.preventDefault();
+  const editKey = document.getElementById("p-editId").value;
+  const prod = {
+    nombre: document.getElementById("p-nombre").value,
+    cat: document.getElementById("p-cat").value,
+    ml: document.getElementById("p-ml").value,
+    unidades: document.getElementById("p-unidades").value,
+    emoji: document.getElementById("p-emoji").value || catInfo(document.getElementById("p-cat").value).emoji,
+    img: document.getElementById("p-img").value,
+    eco: document.getElementById("p-eco").checked,
+    variantes: getVarRows(),
+  };
+  if (editKey) {
+    await set(ref(db, 'productos/' + editKey), prod);
+    document.getElementById("p-editId").value = "";
+    document.getElementById("btnSaveProd").textContent = "Agregar producto";
+  } else {
+    await push(ref(db, 'productos'), prod);
+  }
+  e.target.reset();
+  document.getElementById("p-eco").checked = false;
+  document.getElementById("varList").innerHTML = "";
+  showToast("✅ Producto guardado");
+};
+
+// ---- ELIMINAR PRODUCTO ----
+window.delProd = async function(key) {
+  if (!confirm("¿Eliminar este producto?")) return;
+  await remove(ref(db, 'productos/' + key));
+  showToast("🗑 Producto eliminado");
+};
+
+// ---- EDITAR PRODUCTO ----
+window.editProd = function(key) {
+  const p = window._productos.find(x => x._key === key);
+  if (!p) return;
+  document.getElementById("p-nombre").value = p.nombre;
+  document.getElementById("p-cat").value = p.cat;
+  document.getElementById("p-ml").value = p.ml || "";
+  document.getElementById("p-unidades").value = p.unidades || "";
+  document.getElementById("p-emoji").value = p.emoji || "";
+  document.getElementById("p-img").value = p.img || "";
+  document.getElementById("p-eco").checked = p.eco || false;
+  document.getElementById("p-editId").value = key;
+  document.getElementById("btnSaveProd").textContent = "Guardar cambios";
+  document.getElementById("varList").innerHTML = "";
+  (p.variantes || []).forEach(v => addVarRow(v.nombre, v.img));
+  switchTab("productos");
+};
+
+// ---- GUARDAR LANZAMIENTO ----
+window.saveLanz = async function(e) {
+  e.preventDefault();
+  const editKey = document.getElementById("l-editId").value;
+  const l = {
+    nombre: document.getElementById("l-nombre").value,
+    cat: document.getElementById("l-cat").value,
+    desc: document.getElementById("l-desc").value,
+    emoji: document.getElementById("l-emoji").value || catInfo(document.getElementById("l-cat").value).emoji,
+    img: document.getElementById("l-img").value,
+  };
+  if (editKey) {
+    await set(ref(db, 'lanzamientos/' + editKey), l);
+    document.getElementById("l-editId").value = "";
+    document.getElementById("btnSaveLanz").textContent = "Agregar lanzamiento";
+  } else {
+    await push(ref(db, 'lanzamientos'), l);
+  }
+  e.target.reset();
+  showToast("✅ Lanzamiento guardado");
+};
+
+window.delLanz = async function(key) {
+  if (!confirm("¿Eliminar?")) return;
+  await remove(ref(db, 'lanzamientos/' + key));
+  showToast("🗑 Eliminado");
+};
+
+window.editLanz = function(key) {
+  const l = window._lanzamientos.find(x => x._key === key);
+  if (!l) return;
+  document.getElementById("l-nombre").value = l.nombre;
+  document.getElementById("l-cat").value = l.cat;
+  document.getElementById("l-desc").value = l.desc || "";
+  document.getElementById("l-emoji").value = l.emoji || "";
+  document.getElementById("l-img").value = l.img || "";
+  document.getElementById("l-editId").value = key;
+  document.getElementById("btnSaveLanz").textContent = "Guardar cambios";
+  switchTab("lanzamientos");
+};
+
+</script>
+
+<script>
+const PASS = "Yamanil2025";
+const CATS = [
+  {key:"gaseosas",label:"Gaseosas",color:"#cc0000",emoji:"🥤"},
+  {key:"retornables",label:"Retornables ♻️",color:"#1a7a4a",emoji:"♻️"},
+  {key:"jugos",label:"Jugos",color:"#d4700a",emoji:"🍊"},
+  {key:"aguas-sab",label:"Aguas Saborizadas",color:"#1565c0",emoji:"💧"},
+  {key:"aguas",label:"Aguas",color:"#0097a7",emoji:"💧"},
+  {key:"isotonicos",label:"Isotónicos",color:"#6a1fa3",emoji:"⚡"},
+  {key:"energizantes",label:"Energizantes",color:"#b8860b",emoji:"⚡"},
+  {key:"tres-ninas",label:"Las Tres Niñas",color:"#b5006e",emoji:"🍷"},
+  {key:"cervezas",label:"Cervezas",color:"#7a4100",emoji:"🍺"},
+  {key:"vinos",label:"Vinos",color:"#6d1b3e",emoji:"🍷"},
+  {key:"aperitivos",label:"Aperitivos",color:"#c62828",emoji:"🍹"},
+  {key:"cigarrillos",label:"Cigarrillos",color:"#444",emoji:"🚬"},
+];
+const MARCAS = [
+  {name:"Coca-Cola",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/200px-Coca-Cola_logo.svg.png"},
+  {name:"Sprite",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Sprite_2019.svg/200px-Sprite_2019.svg.png"},
+  {name:"Fanta",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fanta_logo.svg/200px-Fanta_logo.svg.png"},
+  {name:"Schweppes",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Schweppes_logo.svg/200px-Schweppes_logo.svg.png"},
+  {name:"Crush",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Crush_orange_logo.svg/200px-Crush_orange_logo.svg.png"},
+  {name:"Cepita",logo:"https://logowik.com/content/uploads/images/cepita4559.jpg"},
+  {name:"Ades",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/AdeS_logo.svg/200px-AdeS_logo.svg.png"},
+  {name:"Aquarius",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Aquarius_logo.svg/200px-Aquarius_logo.svg.png"},
+  {name:"Powerade",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Powerade_logo.svg/200px-Powerade_logo.svg.png"},
+  {name:"Monster",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Monster_Energy_logo.svg/200px-Monster_Energy_logo.svg.png"},
+  {name:"Guinness",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Guinness_logo_2005.svg/200px-Guinness_logo_2005.svg.png"},
+  {name:"Estrella Galicia",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Estrella_Galicia_logo.svg/200px-Estrella_Galicia_logo.svg.png"},
+  {name:"Las Tres Niñas",logo:"https://via.placeholder.com/56x56/fce4ec/880e4f?text=3N"},
+  {name:"Rabieta",logo:"https://via.placeholder.com/56x56/fff3e0/e65100?text=Rab"},
+  {name:"Pampa Brewing",logo:"https://via.placeholder.com/56x56/e8f5e9/1b5e20?text=PB"},
+  {name:"Benedictino",logo:"https://via.placeholder.com/56x56/eee/aaa?text=Ben"},
+  {name:"Smartwater",logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Glaceau_smartwater_logo.svg/200px-Glaceau_smartwater_logo.svg.png"},
+  {name:"Hi-C",logo:"https://upload.wikimedia.org/wikipedia/en/thumb/e/e2/Hi-C_logo.svg/200px-Hi-C_logo.svg.png"},
+];
+
+window._productos = [];
+window._lanzamientos = [];
+let filtroActivo = "todos";
+let lanzOffset = 0;
+let activeVars = {};
+
+const catInfo = k => CATS.find(c=>c.key===k)||{label:k,color:"#888",emoji:"📦"};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// MAPA
+const PBA_SHAPE=[
+  [0.50,0.01],[0.55,0.02],[0.60,0.04],[0.64,0.07],[0.67,0.10],[0.70,0.13],
+  [0.73,0.16],[0.76,0.19],[0.79,0.22],[0.82,0.26],[0.84,0.30],[0.86,0.34],
+  [0.88,0.38],[0.89,0.43],[0.90,0.48],[0.90,0.53],[0.89,0.58],[0.87,0.62],
+  [0.85,0.66],[0.83,0.70],[0.80,0.73],[0.77,0.76],[0.74,0.79],[0.71,0.82],
+  [0.67,0.85],[0.63,0.87],[0.59,0.89],[0.55,0.91],[0.51,0.92],[0.47,0.93],
+  [0.43,0.93],[0.39,0.92],[0.35,0.90],[0.31,0.88],[0.27,0.85],[0.24,0.82],
+  [0.20,0.78],[0.17,0.74],[0.14,0.70],[0.11,0.65],[0.09,0.60],[0.08,0.55],
+  [0.07,0.50],[0.07,0.45],[0.08,0.40],[0.09,0.35],[0.11,0.30],[0.13,0.25],
+  [0.16,0.21],[0.19,0.17],[0.23,0.13],[0.27,0.10],[0.31,0.07],[0.35,0.05],
+  [0.39,0.03],[0.44,0.02],[0.50,0.01]
+];
+function pointInPoly(px,py,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+function drawDots(){
+  const canvas=document.getElementById("dotsCanvas");
+  const W=canvas.offsetWidth||660, H=380;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+  const GAP=10;
+  for(let y=GAP/2;y<H;y+=GAP){
+    for(let x=GAP/2;x<W;x+=GAP){
+      const inside=pointInPoly(x/W,y/H,PBA_SHAPE);
+      ctx.beginPath(); ctx.arc(x,y,inside?2.2:1.2,0,Math.PI*2);
+      ctx.fillStyle=inside?"rgba(204,0,0,0.22)":"rgba(200,200,200,0.3)";
+      ctx.fill();
+    }
+  }
+  const locs=[
+    {label:"Moreno",rx:0.15,ry:0.72},{label:"Del Viso",rx:0.32,ry:0.20},
+    {label:"Tortuguitas",rx:0.42,ry:0.38},{label:"Grand Bourg",rx:0.52,ry:0.28},
+    {label:"Derqui",rx:0.68,ry:0.18},{label:"José C. Paz",rx:0.50,ry:0.52},
+    {label:"San Miguel",rx:0.65,ry:0.60},
+  ];
+  locs.forEach(loc=>{
+    const x=loc.rx*W, y=loc.ry*H;
+    ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2);
+    ctx.fillStyle="rgba(204,0,0,0.10)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle="#cc0000"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.strokeStyle="rgba(255,255,255,0.9)"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.font="bold 10.5px 'Segoe UI',Arial,sans-serif";
+    ctx.textAlign="center"; ctx.fillStyle="#cc0000";
+    ctx.fillText(loc.label,x,y-14);
+  });
+}
+
+// LANZAMIENTOS
+function renderLanz(){
+  const track=document.getElementById("lanzTrack");
+  const dotsEl=document.getElementById("lanzDots");
+  const list=window._lanzamientos;
+  if(!list.length){track.innerHTML=`<div style="padding:2rem;color:#aaa;font-size:.9rem">No hay lanzamientos cargados aún.</div>`;dotsEl.innerHTML="";return;}
+  track.innerHTML=list.map(l=>{
+    const c=catInfo(l.cat);
+    return`<div class="lanz-card">
+      <div class="lanz-badge">Novedad</div>
+      <div class="lanz-img">${l.img?`<img src="${l.img}" onerror="this.parentElement.innerHTML='${l.emoji||c.emoji}'">`:(l.emoji||c.emoji)}</div>
+      <div class="lanz-info">
+        <div class="lanz-cat" style="color:${c.color}">${c.label}</div>
+        <div class="lanz-nombre">${l.nombre}</div>
+        <div class="lanz-desc">${l.desc||""}</div>
+      </div>
+    </div>`;
+  }).join("");
+  dotsEl.innerHTML=list.map((_,i)=>`<button class="lanz-dot${i===lanzOffset?" active":""}" onclick="goLanz(${i})"></button>`).join("");
+  updateLanzPos();
+}
+function updateLanzPos(){
+  const track=document.getElementById("lanzTrack");
+  track.style.transform=`translateX(-${lanzOffset*232}px)`;
+  document.querySelectorAll(".lanz-dot").forEach((d,i)=>d.classList.toggle("active",i===lanzOffset));
+}
+function lanzNav(dir){lanzOffset=Math.max(0,Math.min((window._lanzamientos.length-1),lanzOffset+dir));updateLanzPos();}
+function goLanz(i){lanzOffset=i;updateLanzPos();}
+
+// MARCAS
+function renderMarcas(){
+  const t=document.getElementById("marcasTrack");
+  t.innerHTML=[...MARCAS,...MARCAS].map(m=>`<div class="marca-card"><img class="marca-logo" src="${m.logo}" alt="${m.name}" onerror="this.style.display='none'"><div class="marca-name">${m.name}</div></div>`).join("");
+}
+
+// FILTROS
+function renderFiltros(){
+  const el=document.getElementById("filtros");
+  el.innerHTML=`<button class="filtro-btn active" style="background:#cc0000;color:#fff;border-color:#cc0000" onclick="setFiltro('todos',this)">Todos</button>`+
+    CATS.map(c=>`<button class="filtro-btn" onclick="setFiltro('${c.key}',this)">${c.emoji} ${c.label}</button>`).join("");
+}
+function setFiltro(cat,btn){
+  filtroActivo=cat;
+  document.querySelectorAll(".filtro-btn").forEach(b=>{b.style.background="";b.style.color="";b.style.borderColor="";b.classList.remove("active")});
+  const ci=catInfo(cat);
+  btn.style.background=cat==="todos"?"#cc0000":ci.color;
+  btn.style.color="#fff";btn.style.borderColor="transparent";btn.classList.add("active");
+  renderProds();
+}
+
+// PRODUCTOS
+function renderProds(){
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  const list=(window._productos||[]).filter(p=>{
+    const mC=filtroActivo==="todos"||p.cat===filtroActivo;
+    const mQ=!q||p.nombre.toLowerCase().includes(q)||(p.ml||"").toLowerCase().includes(q);
+    return mC&&mQ;
+  });
+  const grid=document.getElementById("prodGrid");
+  if(!list.length){grid.innerHTML=`<div class="no-results">No se encontraron productos 🔍</div>`;return;}
+  grid.innerHTML=list.map(p=>buildProdCard(p)).join("");
+}
+
+function buildProdCard(p){
+  const c=catInfo(p.cat);
+  const vars=p.variantes&&p.variantes.length?p.variantes:[];
+  const key=p._key||p.id;
+  const activeIdx=activeVars[key]||0;
+  const cur=vars[activeIdx]||{nombre:"General",img:p.img||""};
+  const imgSrc=cur.img||p.img||"";
+  const imgHtml=imgSrc?`<img src="${imgSrc}" onerror="this.style.display='none'">`:(p.emoji||c.emoji);
+  const navHtml=vars.length>1?`
+    <div class="var-nav">
+      <button class="var-arr" onclick="stepVar('${key}',-1)" ${activeIdx===0?"disabled":""}>←</button>
+      <span class="var-label">${cur.nombre}</span>
+      <button class="var-arr" onclick="stepVar('${key}',1)" ${activeIdx===vars.length-1?"disabled":""}>→</button>
+    </div>
+    <div class="var-dots-row">${vars.map((_,i)=>`<button class="var-dot-sm${i===activeIdx?" active":""}" onclick="setVar('${key}',${i})"></button>`).join("")}</div>`:"";
+  const detalle=[p.ml,p.unidades].filter(Boolean).join(" · ");
+  return`<div class="prod-card" id="pc-${key}">
+    <div class="prod-img-wrap">${p.eco?`<div class="eco-badge">♻️ Ret.</div>`:""}${imgHtml}</div>
+    ${navHtml}
+    <div class="prod-info">
+      <div class="prod-cat" style="color:${c.color}">${c.label}</div>
+      <div class="prod-nombre">${p.nombre}</div>
+      ${detalle?`<div class="prod-detalle">${detalle}</div>`:""}
+    </div>
+  </div>`;
+}
+
+function stepVar(key,dir){
+  const p=window._productos.find(x=>(x._key||x.id)===key);if(!p||!p.variantes)return;
+  const cur=activeVars[key]||0;
+  activeVars[key]=Math.max(0,Math.min(p.variantes.length-1,cur+dir));
+  const card=document.getElementById("pc-"+key);
+  if(card)card.outerHTML=buildProdCard(p);
+}
+function setVar(key,idx){
+  activeVars[key]=idx;
+  const p=window._productos.find(x=>(x._key||x.id)===key);if(!p)return;
+  const card=document.getElementById("pc-"+key);
+  if(card)card.outerHTML=buildProdCard(p);
+}
+
+// ADMIN UI
+function openLogin(){document.getElementById("modalLogin").classList.add("open");setTimeout(()=>document.getElementById("passInput").focus(),100);}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function checkPass(){
+  if(document.getElementById("passInput").value===PASS){
+    closeModal("modalLogin");
+    document.getElementById("passInput").value="";
+    document.getElementById("passErr").style.display="none";
+    populateSelects();renderAdminProdList();renderAdminLanzList();
+    document.getElementById("modalAdmin").classList.add("open");
+  }else{document.getElementById("passErr").style.display="block";}
+}
+function populateSelects(){
+  ["p-cat","l-cat"].forEach(id=>{
+    document.getElementById(id).innerHTML=CATS.map(c=>`<option value="${c.key}">${c.emoji} ${c.label}</option>`).join("");
+  });
+}
+function switchTab(tab){
+  document.querySelectorAll(".admin-tab").forEach((t,i)=>t.classList.toggle("active",["productos","lanzamientos"][i]===tab));
+  document.getElementById("panelProductos").classList.toggle("open",tab==="productos");
+  document.getElementById("panelLanzamientos").classList.toggle("open",tab==="lanzamientos");
+}
+function addVarRow(nombre="",img=""){
+  const list=document.getElementById("varList");
+  const row=document.createElement("div");row.className="var-row";
+  row.innerHTML=`<input type="text" placeholder="Nombre variante" value="${nombre}"><input type="text" placeholder="URL imagen (opcional)" value="${img}"><button type="button" class="btn-rm-var" onclick="this.parentElement.remove()">✕</button>`;
+  list.appendChild(row);
+}
+function getVarRows(){
+  return Array.from(document.querySelectorAll("#varList .var-row")).map(r=>{
+    const ins=r.querySelectorAll("input");
+    return{nombre:ins[0].value.trim(),img:ins[1].value.trim()};
+  }).filter(v=>v.nombre);
+}
+function renderAdminProdList(){
+  document.getElementById("adminProdList").innerHTML=(window._productos||[]).map(p=>{
+    const c=catInfo(p.cat);
+    return`<div class="a-item"><div class="a-item-info" style="color:${c.color}">${p.nombre}<span>${c.label}</span></div><div><button class="btn-edit-i" onclick="editProd('${p._key}')">✏️</button><button class="btn-del" onclick="delProd('${p._key}')">🗑</button></div></div>`;
+  }).join("")||"<p style='color:#aaa;font-size:.85rem'>Sin productos aún. ¡Agregá el primero!</p>";
+}
+function renderAdminLanzList(){
+  document.getElementById("adminLanzList").innerHTML=(window._lanzamientos||[]).map(l=>{
+    const c=catInfo(l.cat);
+    return`<div class="a-item"><div class="a-item-info" style="color:${c.color}">${l.nombre}<span>${l.desc||""}</span></div><div><button class="btn-edit-i" onclick="editLanz('${l._key}')">✏️</button><button class="btn-del" onclick="delLanz('${l._key}')">🗑</button></div></div>`;
+  }).join("")||"<p style='color:#aaa;font-size:.85rem'>Sin lanzamientos aún.</p>";
+}
+
+// INIT
+renderMarcas();renderFiltros();
+window.addEventListener("load",()=>{drawDots();window.addEventListener("resize",drawDots);});
+</script>
+</body>
+</html>
